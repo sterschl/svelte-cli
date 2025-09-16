@@ -75,7 +75,7 @@ export const add = new Command('add')
 	.option('--no-git-check', 'even if some files are dirty, no prompt will be shown')
 	.option('--no-install', 'skip installing dependencies')
 	.addOption(installOption)
-	//.option('--community [add-on...]', 'community addons to install')
+	.option('--community [add-on...]', 'community addons to install')
 	.configureHelp({
 		...common.helpConfig,
 		formatHelp(cmd, helper) {
@@ -539,13 +539,17 @@ export async function runAddCommand(
 		(id) => communityDetails.find((a) => a.id === id)!
 	);
 	const details = officialDetails.concat(commDetails);
+    const optionMap = {
+        ...official,
+        ...community
+    }
 
 	const addonMap: AddonMap = Object.assign({}, ...details.map((a) => ({ [a.id]: a })));
 	const { filesToFormat, pnpmBuildDependencies: addonPnpmBuildDependencies } = await applyAddons({
 		workspace,
 		addonSetupResults,
 		addons: addonMap,
-		options: official
+        options: optionMap
 	});
 
 	p.log.success('Successfully setup add-ons');
